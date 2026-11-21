@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Revisión en terreno | Galvez y Partners</title>
+<link rel="icon" href="../favicon.png">
+<style>
+@font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url('../BebasNeue-400.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:400;font-display:swap;src:url('../Montserrat-400.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url('../Montserrat-600.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url('../Montserrat-700.woff2') format('woff2')}
+:root{
+  --negro:#0b0c0e; --verde:#68801e; --verde2:#93b43a; --claro:#f3f4f1; --texto:#1b1d20; --gris:#5d6168; --linea:#d9dbd5;
+  --fondo:#fafaf7; --tarjeta:#fff; --rojo:#c0392b; --amarillo:#f1c40f; --naranjo:#e67e22;
+  --display:'Bebas Neue','Arial Narrow',Impact,sans-serif; --body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+header{background:var(--negro);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+header img{height:30px;width:auto}
+header .t{font:22px var(--display);letter-spacing:.5px}
+header .t span{color:var(--verde2)}
+main{max-width:860px;margin:0 auto;padding:16px}
+h2{font:30px/1 var(--display);letter-spacing:.5px;margin:6px 0 12px}
+h2 span{color:var(--verde)}
+h3{font:22px/1 var(--display);letter-spacing:.5px;margin:0 0 10px}
+.card{background:var(--tarjeta);border:1px solid var(--linea);padding:16px;margin:0 0 16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;font:15px var(--body);padding:10px;border:1px solid #c5c8c0;background:#fff;color:var(--texto);border-radius:0}
+textarea{min-height:80px;resize:vertical}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px var(--body);padding:13px 18px;border:2px solid var(--verde);background:var(--verde);color:#fff;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--verde2);border-color:var(--verde2);color:var(--negro)}
+.btn.sec{background:#fff;color:var(--texto);border-color:var(--texto)}
+.btn.sec:hover{background:var(--texto);color:#fff}
+.btn.peq{padding:8px 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ayuda{color:var(--gris);font-size:13px;margin:6px 0 0}
+.aviso{background:#fff8e1;border-left:4px solid var(--amarillo);padding:10px 12px;font-size:13px;margin:10px 0}
+.error{background:#fdecea;border-left:4px solid var(--rojo);padding:10px 12px;font-size:14px;margin:10px 0;white-space:pre-wrap}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.fotos figure{margin:0;position:relative;border:1px solid var(--linea);background:#000}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.fotos figcaption{position:absolute;left:0;top:0;background:var(--negro);color:#fff;font:700 12px var(--body);padding:2px 6px}
+.fotos button{position:absolute;right:2px;top:2px;border:0;background:rgba(0,0,0,.7);color:#fff;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1}
+.estado{display:inline-block;font-weight:700;font-size:13px;padding:4px 10px}
+.e-muybueno{background:var(--verde);color:#fff}.e-bueno{background:var(--verde2);color:var(--negro)}
+.e-suficiente{background:var(--amarillo);color:var(--negro)}.e-insuficiente{background:var(--rojo);color:#fff}
+.ficha-cab{display:flex;align-items:center;gap:10px;background:var(--negro);color:#fff;padding:10px 12px;flex-wrap:wrap}
+.ficha-cab .nombre{font:22px var(--display);letter-spacing:.5px;flex:1;min-width:160px}
+.ficha-cab input{width:80px;font:700 18px var(--body);text-align:center}
+.ficha table{width:100%;border-collapse:collapse}
+.ficha th,.ficha td{border:1px solid var(--linea);padding:6px 8px;vertical-align:top;text-align:left}
+.ficha th{width:34%;background:var(--claro);font-size:13px}
+.ficha td textarea{min-height:56px;border:1px solid transparent;padding:4px}
+.ficha td textarea:focus{border-color:var(--verde)}
+.hallazgo{border:1px solid var(--linea);border-left:5px solid var(--gris);padding:10px 12px;margin:10px 0;background:#fff}
+.hallazgo.alta{border-left-color:var(--rojo)}.hallazgo.media{border-left-color:var(--naranjo)}.hallazgo.baja{border-left-color:var(--verde2)}
+.hallazgo .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.hallazgo .titulo{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:12px;padding:2px 8px;background:var(--claro);border:1px solid var(--linea)}
+.chip.warn{background:#fff3e0;border-color:#f5c27a}
+.hallazgo dl{margin:6px 0 0;display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:14px}
+.hallazgo dt{font-weight:600;color:var(--gris)}.hallazgo dd{margin:0}
+.lista{margin:6px 0 0;padding-left:20px}
+.visita-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--linea);padding:10px 0}
+.visita-item:first-child{border-top:0}
+.oculto{display:none!important}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+details summary{cursor:pointer;font-weight:600}
+#informe{display:none}
+@media (max-width:560px){.hallazgo dl{grid-template-columns:1fr}.ficha th{width:40%}}
+@media print{
+  body{background:#fff}
+  header,main{display:none!important}
+  #informe{display:block!important;padding:0 8mm}
+  #informe .ficha{break-inside:avoid;margin-bottom:8mm}
+  #informe textarea,#informe input{border:0}
+}
+#informe h1{font:34px var(--display);margin:0 0 4px}
+#informe .meta{color:var(--gris);margin:0 0 14px}
+#informe .ficha{margin-bottom:18px}
+#informe .ficha-cab .nota{font:24px var(--display)}
+#informe .fotos{grid-template-columns:repeat(4,1fr)}
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo_white.png" alt="Galvez &amp; Partners">
+  <div class="t">Revisión <span>en terreno</span></div>
+</header>
+<main>
+
+  <section class="card" id="config">
+    <details id="configDet">
+      <summary>Configuración de la IA</summary>
+      <label for="apiKey">Clave de API de Anthropic</label>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-...">
+      <label style="font-weight:400"><input type="checkbox" id="recordarKey"> Recordar en este equipo</label>
+      <p class="ayuda">La clave queda solo en este navegador y se envía directo a Anthropic. Usa una clave dedicada a esta herramienta, con límite de gasto mensual. No la uses en equipos compartidos.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Datos de la <span>visita</span></h2>
+    <div class="fila">
+      <div><label for="edificio">Edificio o condominio</label><input type="text" id="edificio"></div>
+      <div><label for="comuna">Comuna</label><input type="text" id="comuna"></div>
+      <div><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
+      <div><label for="inspector">Inspector</label><input type="text" id="inspector"></div>
+    </div>
+    <div class="fila">
+      <div><label for="nivel">Nivel contratado</label><select id="nivel"><option>Estándar</option><option>Integral</option><option>Premium</option></select></div>
+      <div><label for="antiguedad">Antigüedad aprox. del edificio (años)</label><input type="number" id="antiguedad" min="0" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Nuevo <span>recinto</span></h2>
+    <div class="fila">
+      <div><label for="tipo">Tipo de recinto</label><select id="tipo"></select></div>
+      <div><label for="nombre">Nombre en el informe</label><input type="text" id="nombre" placeholder="Ej: Sala de bombas -2"></div>
+    </div>
+    <label for="notas">Notas del inspector</label>
+    <textarea id="notas" placeholder="Lo que viste, oíste o mediste: ruidos, vibración, presiones, fugas, olores, qué dijo el conserje, fecha de la última mantención… (puedes dictar con el micrófono del teclado)"></textarea>
+    <label for="fotosIn">Fotos</label>
+    <input type="file" id="fotosIn" accept="image/*" multiple>
+    <p class="ayuda">Toma una foto general del recinto y luego acercamientos: placas de equipos, manómetros, juntas, tableros, uniones con corrosión. Máximo 20.</p>
+    <div class="fotos" id="fotosPrev"></div>
+    <div class="acciones">
+      <button class="btn" id="analizar">Analizar con IA</button>
+      <button class="btn sec" id="limpiar">Limpiar recinto</button>
+    </div>
+    <div id="estadoAnalisis"></div>
+  </section>
+
+  <section class="card oculto" id="resultado">
+    <h2>Borrador de <span>ficha</span></h2>
+    <div class="aviso">Borrador generado por IA a partir de tus fotos y notas. Revisa y corrige cada campo antes de aprobar: el informe lo firma el inspector.</div>
+    <div id="fichaEdit"></div>
+    <h3 style="margin-top:18px">Hallazgos detectados</h3>
+    <p class="ayuda">Desmarca los que no correspondan. Lo marcado en naranjo debe confirmarse en terreno.</p>
+    <div id="hallazgos"></div>
+    <div id="extras"></div>
+    <div class="acciones">
+      <button class="btn" id="aprobar">Aprobar y agregar a la visita</button>
+      <button class="btn sec" id="reanalizar">Volver a analizar con mis notas</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recintos de la <span>visita</span></h2>
+    <div id="visitaLista"><p class="ayuda">Aún no hay recintos aprobados.</p></div>
+    <div class="acciones">
+      <button class="btn" id="imprimir">Ver fichas para el informe (PDF)</button>
+      <button class="btn sec" id="copiar">Copiar texto</button>
+      <button class="btn sec" id="exportar">Descargar respaldo (JSON)</button>
+      <label class="btn sec" style="margin:0">Cargar respaldo<input type="file" id="importar" accept="application/json" class="oculto"></label>
+      <button class="btn sec" id="nuevaVisita">Nueva visita</button>
+    </div>
+  </section>
+</main>
+
+<div id="informe"></div>
+
+<script type="module">
+import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm";
+
+const MODELO = "claude-opus-5-5";
+const MAX_FOTOS = 20;
+const CLAVE_VISITA = "gp-terreno-visita";
+const CLAVE_API = "gp-terreno-api";
+
+// Puntos de control por tipo de recinto. Se envían a la IA como guía de revisión.
+const RECINTOS = {
+  "Sala de bombas": "Bombas y motores (ruido, vibración, temperatura, goteo en sello mecánico o empaquetadura, alineación del acople, alternancia). Juntas de expansión o antivibratorias de goma (abombamiento excesivo, grietas o cuarteado del caucho, deformación permanente, desalineación, falta o mal ajuste de varillas limitadoras/tensoras, corrosión en bridas y pernos). Bases e inercias antivibratorias (resortes, amortiguadores, anclajes). Válvulas de corte y retención, manómetros (lectura, rango, vidrio), presostatos, variadores. Estanque hidroneumático (anclaje, corrosión, precarga, válvula de seguridad). Tablero de control (rotulación, alarmas, protecciones). Corrosión en cañerías y soportes, fugas, drenaje y sumidero, iluminación, ventilación, acceso y orden. Si es red húmeda o sistema contra incendio, señalarlo aparte.",
+  "Sala de calderas": "Calderas o termos (fugas, corrosión, placas, presión y temperatura), quemadores (llama, hollín, registro de mantención), chimenea y ductos de evacuación de gases, ventilación del recinto (rejillas libres), aislación térmica de cañerías, bombas recirculadoras, vasos de expansión, válvulas de seguridad, sello verde o certificaciones visibles. Gas: solo observación visual, siempre derivar a instalador autorizado SEC.",
+  "Sala eléctrica": "Tableros (cierre, rotulación, diagrama unilineal, protecciones diferenciales), signos de calentamiento (decoloración, olor, plástico derretido), cables expuestos o empalmes, puesta a tierra visible, orden y elementos ajenos almacenados, humedad, iluminación de emergencia, extintor clase C, señalética de riesgo eléctrico. Solo observación visual, derivar a instalador autorizado SEC.",
+  "Estanques de agua": "Estado de tapas y cierres, limpieza aparente y registro de sanitización, corrosión o fisuras, flotadores y válvulas, rebalse y ventilación con malla, escalas de acceso, filtraciones en losa, aislación de cañerías.",
+  "Presurización de escaleras": "Ventiladores y motores, correas, rejillas y ductos, compuertas, tablero y señal de partida, prueba de funcionamiento si se realizó, registro de mantención, puertas cortafuego con cierre automático.",
+  "Grupo electrógeno": "Nivel y fugas de combustible y aceite, baterías (sulfatación, fecha), escape y ventilación, tablero de transferencia, registro de pruebas con carga, horómetro, estanque de combustible y bandeja antiderrame.",
+  "Sala de basura / ductos": "Ductos y compuertas, lavado, ventilación, sumideros, corrosión de contenedores y puertas, plagas, rociadores si existen.",
+  "Portones y control de acceso": "Estructura (soldaduras, corrosión, deformaciones), rieles y ruedas, guías superiores, bisagras, motor y cremallera, fotocélulas y bandas de seguridad, finales de carrera, citófonos y controles, iluminación.",
+  "Cierres, rejas y barandas": "Corrosión y pérdida de sección, anclajes y bases, soldaduras, pintura, altura y separación de barrotes, elementos sueltos o cortantes.",
+  "Techumbres y cubiertas": "Cubierta (planchas sueltas, corrosión, fijaciones), canaletas y bajadas, impermeabilización, sellos de pasadas, acceso seguro y líneas de vida.",
+  "Estacionamientos": "Demarcación, filtraciones y eflorescencias, fisuras en losas, ventilación y extracción de CO, iluminación, red húmeda y extintores, barreras.",
+  "Espacios comunes": "Pisos, muros y cielos (fisuras, humedad), iluminación, señalética de evacuación, extintores (vigencia), red húmeda, puertas cortafuego, mobiliario y juegos, accesibilidad.",
+  "Otro": "Revisión general visual y de funcionamiento."
+};
+
+const SISTEMA = `Eres el asistente técnico de Galvez y Partners SpA, empresa que hace revisiones preventivas independientes de edificios y condominios en Santiago de Chile para administraciones y comités.
+
+Tu trabajo: a partir de las fotos (F1, F2, …) y las notas del inspector, preparar el borrador de la ficha de UN recinto para el informe, y la lista de hallazgos que la respaldan.
+
+Reglas:
+- Basa todo en lo que se ve en las fotos o dice el inspector. No inventes datos que no estén ahí (marcas, presiones, fechas). Si algo no se puede afirmar desde la foto, dilo en "verificar_en_terreno" y baja la confianza.
+- Cita siempre las fotos de respaldo (ej. "F2, F5").
+- Es una inspección visual y de funcionamiento, no una certificación. En gas y electricidad recomienda un instalador autorizado SEC.
+- Para cada hallazgo propone la acción de menor costo que resuelve el problema (reparar o ajustar antes que reemplazar, si es razonable).
+- El lector es un comité de vecinos: escribe en español de Chile, claro, frases cortas, sin jerga innecesaria. Cada campo de la ficha cabe en 1 o 2 frases.
+- Indica si la falla podría estar cubierta por garantía (equipos o edificio recientes, defecto de fabricación o instalación).
+- Escala de nota (1,0 a 7,0): 6,0-7,0 Muy bueno (funciona bien, mantención al día); 5,0-5,9 Bueno (observaciones menores); 4,0-4,9 Suficiente (desgaste o riesgo, atender en el corto plazo); 1,0-3,9 Insuficiente (falla o riesgo para las personas, atender de inmediato). Usa un decimal.
+- Plazos: "Inmediato (7 días)", "Urgente (30 días)", "Corto plazo (90 días)", "Planificar (12 meses)", "Seguimiento".
+- "efecto_gasto_comun": cuánto sube el costo para la comunidad si se posterga (Alto, Medio, Bajo).
+- La ficha resume el hallazgo más importante del recinto (o los dos principales en una frase).
+- Si faltan fotos clave para evaluar bien, pídelas en "fotos_faltantes". Si tienes dudas que el inspector puede resolver en el lugar, ponlas en "preguntas_al_inspector".`;
+
+const PLAZOS = ["Inmediato (7 días)", "Urgente (30 días)", "Corto plazo (90 días)", "Planificar (12 meses)", "Seguimiento"];
+const NIVELES = ["Alto", "Medio", "Bajo"];
+const txt = { type: "string" };
+const ESQUEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["componentes", "hallazgos", "ficha", "nota_sugerida", "justificacion_nota", "preguntas_al_inspector", "fotos_faltantes", "limitaciones"],
+  properties: {
+    componentes: { type: "array", items: { type: "object", additionalProperties: false, required: ["nombre", "estado", "fotos"],
+      properties: { nombre: txt, estado: { type: "string", enum: ["Sin observaciones", "Con observación", "Con falla", "No se ve bien"] }, fotos: txt } } },
+    hallazgos: { type: "array", items: { type: "object", additionalProperties: false,
+      required: ["titulo", "lo_que_vimos", "riesgo_asociado", "que_pasa_si_no_se_atiende", "accion_menor_costo", "plazo", "efecto_gasto_comun", "severidad", "fotos", "a_quien_acudir", "posible_garantia", "confianza", "verificar_en_terreno"],
+      properties: {
+        titulo: txt, lo_que_vimos: txt, riesgo_asociado: txt, que_pasa_si_no_se_atiende: txt, accion_menor_costo: txt,
+        plazo: { type: "string", enum: PLAZOS }, efecto_gasto_comun: { type: "string", enum: NIVELES },
+        severidad: { type: "string", enum: ["alta", "media", "baja"] }, fotos: txt, a_quien_acudir: txt,
+        posible_garantia: { type: "boolean" }, confianza: { type: "string", enum: ["alta", "media", "baja"] }, verificar_en_terreno: txt
+      } } },
+    ficha: { type: "object", additionalProperties: false,
+      required: ["lo_que_vimos", "riesgo_asociado", "que_pasa_si_no_se_atiende", "accion_menor_costo", "plazo", "fotos", "efecto_gasto_comun"],
+      properties: { lo_que_vimos: txt, riesgo_asociado: txt, que_pasa_si_no_se_atiende: txt, accion_menor_costo: txt,
+        plazo: { type: "string", enum: PLAZOS }, fotos: txt, efecto_gasto_comun: { type: "string", enum: NIVELES } } },
+    nota_sugerida: { type: "number" },
+    justificacion_nota: txt,
+    preguntas_al_inspector: { type: "array", items: txt },
+    fotos_faltantes: { type: "array", items: txt },
+    limitaciones: txt
+  }
+};
+
+const CAMPOS_FICHA = [
+  ["lo_que_vimos", "Lo que vimos"],
+  ["riesgo_asociado", "Riesgo asociado"],
+  ["que_pasa_si_no_se_atiende", "¿Qué pasa si no se atiende?"],
+  ["accion_menor_costo", "Acción recomendada (menor costo)"],
+  ["plazo", "Plazo"],
+  ["fotos", "Fotos (anexo)"],
+  ["efecto_gasto_comun", "Efecto en el gasto común si se posterga"]
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...hijos) => {
+  const n = Object.assign(document.createElement(tag), props);
+  for (const h of hijos) if (h != null) n.append(h);
+  return n;
+};
+const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } };
+
+function estadoDeNota(n) {
+  if (n >= 6) return ["Muy bueno", "e-muybueno"];
+  if (n >= 5) return ["Bueno", "e-bueno"];
+  if (n >= 4) return ["Suficiente", "e-suficiente"];
+  return ["Insuficiente", "e-insuficiente"];
+}
+const fmtNota = (n) => Number(n).toFixed(1).replace(".", ",");
+
+// ---------- Estado ----------
+let fotos = [];        // {full: base64 jpeg, mini: dataURL}
+let borrador = null;   // resultado de la IA en edición
+let visita = cargarVisita();
+
+function cargarVisita() {
+  try { const v = JSON.parse(leer(CLAVE_VISITA)); if (v && Array.isArray(v.recintos)) return v; } catch {}
+  return { datos: {}, recintos: [] };
+}
+function persistir() {
+  visita.datos = Object.fromEntries(["edificio", "comuna", "fecha", "inspector", "nivel", "antiguedad"].map((k) => [k, $(k).value]));
+  if (!guardar(CLAVE_VISITA, JSON.stringify(visita))) mostrarError("No se pudo guardar en este equipo (memoria llena). Descarga el respaldo JSON.");
+}
+
+// ---------- Inicio ----------
+for (const t of Object.keys(RECINTOS)) $("tipo").append(el("option", { value: t, textContent: t }));
+$("tipo").addEventListener("change", () => { if (!$("nombre").dataset.tocado) $("nombre").value = $("tipo").value; });
+$("nombre").addEventListener("input", () => { $("nombre").dataset.tocado = "1"; });
+$("nombre").value = $("tipo").value;
+
+for (const [k, v] of Object.entries(visita.datos || {})) if ($(k)) $(k).value = v;
+if (!$("fecha").value) $("fecha").value = new Date().toISOString().slice(0, 10);
+for (const k of ["edificio", "comuna", "fecha", "inspector", "nivel", "antiguedad"]) $(k).addEventListener("change", persistir);
+
+const keyGuardada = leer(CLAVE_API);
+if (keyGuardada) { $("apiKey").value = keyGuardada; $("recordarKey").checked = true; } else { $("configDet").open = true; }
+const syncKey = () => guardar(CLAVE_API, $("recordarKey").checked ? $("apiKey").value.trim() : null);
+$("apiKey").addEventListener("change", syncKey);
+$("recordarKey").addEventListener("change", syncKey);
+
+// ---------- Fotos ----------
+function redimensionar(file, lado) {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", lado > 500 ? 0.85 : 0.7));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer " + file.name)); };
+    img.src = url;
+  });
+}
+$("fotosIn").addEventListener("change", async (e) => {
+  const archivos = [...e.target.files].slice(0, MAX_FOTOS - fotos.length);
+  for (const f of archivos) {
+    try {
+      const full = await redimensionar(f, 1568);
+      const mini = await redimensionar(f, 360);
+      fotos.push({ full: full.split(",")[1], mini });
+    } catch (err) { mostrarError(err.message); }
+  }
+  e.target.value = "";
+  pintarFotos();
+});
+function pintarFotos() {
+  const cont = $("fotosPrev");
+  cont.replaceChildren(...fotos.map((f, i) => el("figure", {},
+    el("img", { src: f.mini, alt: "Foto F" + (i + 1) }),
+    el("figcaption", { textContent: "F" + (i + 1) }),
+    el("button", { type: "button", textContent: "×", title: "Quitar", onclick: () => { fotos.splice(i, 1); pintarFotos(); } })
+  )));
+}
+
+// ---------- IA ----------
+function mostrarError(m) { $("estadoAnalisis").replaceChildren(el("div", { className: "error", textContent: m })); }
+
+async function analizar() {
+  const apiKey = $("apiKey").value.trim();
+  if (!apiKey) { $("configDet").open = true; $("apiKey").focus(); return mostrarError("Falta la clave de API en Configuración."); }
+  if (!fotos.length && !$("notas").value.trim()) return mostrarError("Agrega al menos una foto o una nota.");
+
+  const tipo = $("tipo").value;
+  const contexto = [
+    `Edificio: ${$("edificio").value || "(sin nombre)"}, ${$("comuna").value || "Santiago"}.`,
+    $("antiguedad").value ? `Antigüedad aproximada: ${$("antiguedad").value} años.` : "",
+    `Nivel de revisión: ${$("nivel").value}.`,
+    `Recinto: ${$("nombre").value || tipo} (tipo: ${tipo}).`,
+    `Puntos de control para este tipo de recinto: ${RECINTOS[tipo]}`,
+    `Notas del inspector: ${$("notas").value.trim() || "(sin notas)"}`,
+    `Fotos adjuntas: ${fotos.length}, numeradas F1 a F${fotos.length} en el orden en que aparecen.`
+  ].filter(Boolean).join("\n");
+
+  const contenido = [];
+  fotos.forEach((f, i) => {
+    contenido.push({ type: "text", text: `F${i + 1}` });
+    contenido.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: f.full } });
+  });
+  contenido.push({ type: "text", text: contexto });
+
+  const btn = $("analizar"), btn2 = $("reanalizar");
+  btn.disabled = btn2.disabled = true;
+  btn.replaceChildren(el("span", { className: "spinner" }), " Analizando…");
+  $("estadoAnalisis").replaceChildren(el("p", { className: "ayuda", textContent: "La IA está revisando las fotos. Puede tardar uno o dos minutos." }));
+
+  try {
+    const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+    const msg = await client.beta.messages.stream({
+      model: MODELO,
+      max_tokens: 32000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "high", format: { type: "json_schema", schema: ESQUEMA } },
+      system: SISTEMA,
+      messages: [{ role: "user", content: contenido }]
+    }).finalMessage();
+
+    if (msg.stop_reason === "refusal") throw new Error("La IA no pudo analizar este contenido. Revisa las fotos e intenta de nuevo.");
+    if (msg.stop_reason === "max_tokens") throw new Error("La respuesta quedó incompleta. Prueba con menos fotos.");
+    const texto = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+    let datos;
+    try { datos = JSON.parse(texto); } catch { throw new Error("La respuesta de la IA no vino en el formato esperado. Intenta de nuevo."); }
+
+    borrador = {
+      tipo, nombre: $("nombre").value || tipo, notas: $("notas").value.trim(),
+      nota: Math.min(7, Math.max(1, Math.round((Number(datos.nota_sugerida) || 4) * 10) / 10)),
+      ...datos,
+      hallazgos: datos.hallazgos.map((h) => ({ ...h, incluir: true }))
+    };
+    $("estadoAnalisis").replaceChildren();
+    pintarBorrador();
+    $("resultado").scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    let m = err?.message || String(err);
+    if (err instanceof Anthropic.AuthenticationError) m = "La clave de API no es válida.";
+    else if (err instanceof Anthropic.RateLimitError) m = "Se alcanzó el límite de uso de la API. Espera un momento e intenta de nuevo.";
+    else if (err instanceof Anthropic.APIConnectionError) m = "Sin conexión con la IA. Revisa la señal; las fotos y notas siguen aquí.";
+    mostrarError(m);
+  } finally {
+    btn.disabled = btn2.disabled = false;
+    btn.textContent = "Analizar con IA";
+  }
+}
+$("analizar").addEventListener("click", analizar);
+$("reanalizar").addEventListener("click", () => { $("notas").scrollIntoView({ behavior: "smooth" }); $("notas").focus(); analizar(); });
+
+// ---------- Borrador editable ----------
+function campoEditable(obj, k) {
+  if (k === "plazo" || k === "efecto_gasto_comun") {
+    const s = el("select");
+    for (const o of k === "plazo" ? PLAZOS : NIVELES) s.append(el("option", { value: o, textContent: o, selected: obj[k] === o }));
+    s.onchange = () => { obj[k] = s.value; };
+    return s;
+  }
+  const t = el("textarea", { value: obj[k] ?? "" });
+  t.oninput = () => { obj[k] = t.value; };
+  return t;
+}
+
+function pintarBorrador() {
+  const b = borrador;
+  const [est, cls] = estadoDeNota(b.nota);
+  const badge = el("span", { className: "estado " + cls, textContent: est });
+  const notaIn = el("input", { type: "number", min: 1, max: 7, step: 0.1, value: b.nota, title: "Nota 1,0 a 7,0" });
+  notaIn.oninput = () => {
+    b.nota = Math.min(7, Math.max(1, Number(notaIn.value) || 1));
+    const [e2, c2] = estadoDeNota(b.nota); badge.textContent = e2; badge.className = "estado " + c2;
+  };
+  const filas = CAMPOS_FICHA.map(([k, l]) => el("tr", {}, el("th", { textContent: l }), el("td", {}, campoEditable(b.ficha, k))));
+  $("fichaEdit").replaceChildren(
+    el("div", { className: "ficha" },
+      el("div", { className: "ficha-cab" }, el("span", { className: "nombre", textContent: b.nombre }), el("span", { textContent: "NOTA" }), notaIn, badge),
+      el("table", {}, el("tbody", {}, ...filas))),
+    el("p", { className: "ayuda", textContent: "Por qué esa nota: " + b.justificacion_nota })
+  );
+
+  $("hallazgos").replaceChildren(...(b.hallazgos.length ? b.hallazgos.map((h) => {
+    const chk = el("input", { type: "checkbox", checked: h.incluir, title: "Incluir en el informe" });
+    chk.onchange = () => { h.incluir = chk.checked; caja.style.opacity = h.incluir ? 1 : .45; };
+    const chips = el("div", { className: "chips" },
+      el("span", { className: "chip", textContent: "Severidad " + h.severidad }),
+      el("span", { className: "chip", textContent: h.plazo }),
+      el("span", { className: "chip", textContent: "Gasto común: " + h.efecto_gasto_comun }),
+      el("span", { className: "chip" + (h.confianza !== "alta" ? " warn" : ""), textContent: "Confianza IA " + h.confianza }),
+      h.posible_garantia ? el("span", { className: "chip warn", textContent: "Posible garantía" }) : null,
+      el("span", { className: "chip", textContent: h.fotos || "sin foto" }));
+    const dl = el("dl", {});
+    for (const [k, l] of [["lo_que_vimos", "Lo que vimos"], ["riesgo_asociado", "Riesgo"], ["que_pasa_si_no_se_atiende", "Si no se atiende"], ["accion_menor_costo", "Acción menor costo"], ["a_quien_acudir", "A quién acudir"]])
+      dl.append(el("dt", { textContent: l }), el("dd", { textContent: h[k] }));
+    if (h.verificar_en_terreno) dl.append(el("dt", { textContent: "Verificar en terreno", style: "color:var(--naranjo)" }), el("dd", { textContent: h.verificar_en_terreno }));
+    const caja = el("div", { className: "hallazgo " + h.severidad },
+      el("div", { className: "top" }, el("span", { className: "titulo", textContent: h.titulo }), chk), chips, dl);
+    caja.style.opacity = h.incluir ? 1 : .45;
+    return caja;
+  }) : [el("p", { className: "ayuda", textContent: "La IA no detectó hallazgos en este recinto." })]));
+
+  const extras = [];
+  if (b.componentes.length) extras.push(el("details", {}, el("summary", { textContent: `Componentes identificados (${b.componentes.length})` }),
+    el("ul", { className: "lista" }, ...b.componentes.map((c) => el("li", { textContent: `${c.nombre}: ${c.estado}${c.fotos ? " (" + c.fotos + ")" : ""}` })))));
+  if (b.preguntas_al_inspector.length) extras.push(el("div", { className: "aviso" }, el("b", { textContent: "Preguntas para responder en el lugar" }),
+    el("ul", { className: "lista" }, ...b.preguntas_al_inspector.map((p) => el("li", { textContent: p }))),
+    el("p", { className: "ayuda", textContent: "Agrega las respuestas en las notas y vuelve a analizar." })));
+  if (b.fotos_faltantes.length) extras.push(el("div", { className: "aviso" }, el("b", { textContent: "Fotos que faltan" }),
+    el("ul", { className: "lista" }, ...b.fotos_faltantes.map((p) => el("li", { textContent: p })))));
+  if (b.limitaciones) extras.push(el("p", { className: "ayuda", textContent: "Limitaciones: " + b.limitaciones }));
+  $("extras").replaceChildren(...extras);
+  $("resultado").classList.remove("oculto");
+}
+
+$("aprobar").addEventListener("click", () => {
+  if (!borrador) return;
+  visita.recintos.push({
+    id: Date.now(), tipo: borrador.tipo, nombre: borrador.nombre, notas: borrador.notas, nota: borrador.nota,
+    ficha: { ...borrador.ficha },
+    hallazgos: borrador.hallazgos.filter((h) => h.incluir).map(({ incluir, ...h }) => h),
+    minis: fotos.map((f) => f.mini)
+  });
+  persistir();
+  borrador = null;
+  limpiarRecinto();
+  pintarVisita();
+  $("visitaLista").scrollIntoView({ behavior: "smooth" });
+});
+
+function limpiarRecinto() {
+  fotos = []; pintarFotos(); $("notas").value = ""; delete $("nombre").dataset.tocado; $("nombre").value = $("tipo").value;
+  $("resultado").classList.add("oculto"); $("estadoAnalisis").replaceChildren();
+}
+$("limpiar").addEventListener("click", () => { if (confirm("¿Borrar fotos, notas y borrador de este recinto?")) { borrador = null; limpiarRecinto(); } });
+
+// ---------- Visita ----------
+function pintarVisita() {
+  const l = $("visitaLista");
+  if (!visita.recintos.length) return l.replaceChildren(el("p", { className: "ayuda", textContent: "Aún no hay recintos aprobados." }));
+  l.replaceChildren(...visita.recintos.map((r, i) => {
+    const [est, cls] = estadoDeNota(r.nota);
+    return el("div", { className: "visita-item" },
+      el("div", {}, el("b", { textContent: r.nombre }), el("br"),
+        el("span", { className: "ayuda", textContent: `${r.hallazgos.length} hallazgo(s) · ${r.ficha.plazo}` })),
+      el("div", { style: "display:flex;gap:8px;align-items:center" },
+        el("span", { className: "estado " + cls, textContent: fmtNota(r.nota) + " " + est }),
+        el("button", { className: "btn sec peq", textContent: "Quitar", onclick: () => {
+          if (confirm(`¿Quitar ${r.nombre} de la visita?`)) { visita.recintos.splice(i, 1); persistir(); pintarVisita(); }
+        } })));
+  }));
+}
+pintarVisita();
+
+function armarInforme() {
+  const d = visita.datos;
+  const inf = $("informe");
+  inf.replaceChildren(
+    el("h1", { textContent: "Detalle por recinto" }),
+    el("p", { className: "meta", textContent: [[d.edificio, d.comuna].filter(Boolean).join(", "), d.fecha, d.inspector && "Inspector: " + d.inspector, d.nivel && "Nivel " + d.nivel].filter(Boolean).join(" · ") }),
+    ...visita.recintos.map((r, i) => {
+      const [est, cls] = estadoDeNota(r.nota);
+      return el("div", { className: "ficha" },
+        el("div", { className: "ficha-cab" }, el("span", { className: "nombre", textContent: `${i + 1}. ${r.nombre}` }),
+          el("span", { className: "nota", textContent: "NOTA " + fmtNota(r.nota) }), el("span", { className: "estado " + cls, textContent: est })),
+        el("table", {}, el("tbody", {}, ...CAMPOS_FICHA.map(([k, l]) => el("tr", {}, el("th", { textContent: l }), el("td", { textContent: r.ficha[k] }))))),
+        r.minis?.length ? el("div", { className: "fotos" }, ...r.minis.map((m, j) => el("figure", {}, el("img", { src: m }), el("figcaption", { textContent: "F" + (j + 1) })))) : null);
+    }));
+}
+$("imprimir").addEventListener("click", () => {
+  if (!visita.recintos.length) return alert("Aún no hay recintos aprobados.");
+  armarInforme(); window.print();
+});
+
+function textoPlano() {
+  const d = visita.datos;
+  const out = [`${d.edificio || ""} ${d.comuna ? "(" + d.comuna + ")" : ""} · ${d.fecha || ""} · Nivel ${d.nivel || ""}`, ""];
+  visita.recintos.forEach((r, i) => {
+    out.push(`${i + 1}. ${r.nombre.toUpperCase()} · NOTA ${fmtNota(r.nota)} ${estadoDeNota(r.nota)[0]}`);
+    for (const [k, l] of CAMPOS_FICHA) out.push(`${l}: ${r.ficha[k]}`);
+    if (r.hallazgos.length) {
+      out.push("Hallazgos:");
+      for (const h of r.hallazgos) out.push(`- ${h.titulo} [${h.plazo}; gasto común ${h.efecto_gasto_comun}${h.posible_garantia ? "; posible garantía" : ""}] ${h.accion_menor_costo} (${h.a_quien_acudir}; ${h.fotos})`);
+    }
+    out.push("");
+  });
+  return out.join("\n");
+}
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(textoPlano()); alert("Texto copiado."); } catch { alert("No se pudo copiar en este navegador."); }
+});
+
+$("exportar").addEventListener("click", () => {
+  persistir();
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(visita, null, 1)], { type: "application/json" })),
+    download: `visita-${(visita.datos.edificio || "edificio").replace(/\W+/g, "-")}-${visita.datos.fecha || ""}.json` });
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$("importar").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const v = JSON.parse(await f.text());
+    if (!Array.isArray(v.recintos)) throw 0;
+    if (visita.recintos.length && !confirm("Esto reemplaza la visita actual. ¿Continuar?")) return;
+    visita = v;
+    for (const [k, val] of Object.entries(v.datos || {})) if ($(k)) $(k).value = val;
+    persistir(); pintarVisita();
+  } catch { alert("El archivo no es un respaldo válido."); }
+});
+$("nuevaVisita").addEventListener("click", () => {
+  if (!confirm("¿Empezar una visita nueva? Descarga antes el respaldo si lo necesitas.")) return;
+  visita = { datos: {}, recintos: [] };
+  for (const k of ["edificio", "comuna", "inspector", "antiguedad"]) $(k).value = "";
+  $("fecha").value = new Date().toISOString().slice(0, 10);
+  persistir(); pintarVisita(); limpiarRecinto();
+});
+</script>
+</body>
+</html>
