@@ -74,6 +74,18 @@ textarea{min-height:80px;resize:vertical}
 @keyframes g{to{transform:rotate(360deg)}}
 details summary{cursor:pointer;font-weight:600}
 #informe{display:none}
+video{width:100%;max-height:360px;background:#000;display:block;margin-top:8px}
+.fotos figure.clic{cursor:pointer}
+.evid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.evid figure{margin:0;width:84px;position:relative;cursor:pointer;border:1px solid var(--linea)}
+.evid img{width:84px;height:84px;object-fit:cover;display:block}
+.evid figcaption{position:absolute;left:0;bottom:0;right:0;background:rgba(11,12,14,.8);color:#fff;font:700 11px var(--body);padding:1px 4px}
+model-viewer{width:100%;height:380px;background:#e9ebe5;--poster-color:transparent}
+model-viewer.colocando{outline:3px solid var(--naranjo);cursor:crosshair}
+.hot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--rojo);color:#fff;font:700 13px var(--body);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);padding:0}
+.hot.media{background:var(--naranjo)}.hot.baja{background:var(--verde)}
+#informe .v3d{width:100%;max-height:120mm;object-fit:contain;border:1px solid var(--linea);margin-top:6px}
+#informe .enlace{font-size:12px;color:var(--gris);word-break:break-all}
 @media (max-width:560px){.hallazgo dl{grid-template-columns:1fr}.ficha th{width:40%}}
 @media print{
   body{background:#fff}
@@ -132,6 +144,23 @@ details summary{cursor:pointer;font-weight:600}
     <input type="file" id="fotosIn" accept="image/*" multiple>
     <p class="ayuda">Toma una foto general del recinto y luego acercamientos: placas de equipos, manómetros, juntas, tableros, uniones con corrosión. Máximo 20.</p>
     <div class="fotos" id="fotosPrev"></div>
+
+    <label for="videoIn">Video del recorrido</label>
+    <input type="file" id="videoIn" accept="video/*">
+    <p class="ayuda">Graba recorriendo el recinto despacio (30 segundos a 3 minutos): primero una vuelta general y después acércate a juntas, uniones, manómetros, tableros y zonas con óxido o humedad. La herramienta saca hasta 30 cuadros nítidos del video y la IA los revisa. La IA no escucha el audio: lo que narres, anótalo también en las notas.</p>
+    <div id="videoBox" class="oculto">
+      <video id="video" controls playsinline muted preload="auto"></video>
+      <p class="ayuda" id="videoEstado"></p>
+      <div class="fotos" id="cuadrosPrev"></div>
+      <button type="button" class="btn sec peq" id="quitarVideo" style="margin-top:8px">Quitar video</button>
+    </div>
+
+    <label for="modeloIn">Modelo 3D del recinto (opcional)</label>
+    <input type="file" id="modeloIn" accept=".glb,model/gltf-binary">
+    <p class="ayuda">Escanea el recinto con una app de escaneo 3D (por ejemplo Scaniverse o Polycam; queda mejor con un iPhone Pro con LiDAR) y exporta el modelo en formato GLB. Después del análisis podrás marcar cada hallazgo en el modelo.</p>
+    <label for="enlace3d">Enlace al modelo 3D en línea (opcional)</label>
+    <input type="text" id="enlace3d" inputmode="url" placeholder="https://… (enlace para compartir de la app de escaneo)">
+
     <div class="acciones">
       <button class="btn" id="analizar">Analizar con IA</button>
       <button class="btn sec" id="limpiar">Limpiar recinto</button>
@@ -143,6 +172,11 @@ details summary{cursor:pointer;font-weight:600}
     <h2>Borrador de <span>ficha</span></h2>
     <div class="aviso">Borrador generado por IA a partir de tus fotos y notas. Revisa y corrige cada campo antes de aprobar: el informe lo firma el inspector.</div>
     <div id="fichaEdit"></div>
+    <div id="vista3dBox" class="oculto">
+      <h3 style="margin-top:18px">Vista 3D</h3>
+      <p class="ayuda" id="ayuda3d">Toca «Ubicar en 3D» en un hallazgo y luego toca el punto del modelo donde está. Gira con un dedo y acerca con dos.</p>
+      <model-viewer id="visor" loading="eager" camera-controls touch-action="pan-y" shadow-intensity="0.6" interaction-prompt="none"></model-viewer>
+    </div>
     <h3 style="margin-top:18px">Hallazgos detectados</h3>
     <p class="ayuda">Desmarca los que no correspondan. Lo marcado en naranjo debe confirmarse en terreno.</p>
     <div id="hallazgos"></div>
@@ -173,6 +207,8 @@ import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm
 
 const MODELO = "claude-opus-5-5";
 const MAX_FOTOS = 20;
+const MAX_CUADROS = 30;
+const VISOR_3D = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js";
 const CLAVE_VISITA = "gp-terreno-visita";
 const CLAVE_API = "gp-terreno-api";
 
@@ -195,11 +231,12 @@ const RECINTOS = {
 
 const SISTEMA = `Eres el asistente técnico de Galvez y Partners SpA, empresa que hace revisiones preventivas independientes de edificios y condominios en Santiago de Chile para administraciones y comités.
 
-Tu trabajo: a partir de las fotos (F1, F2, …) y las notas del inspector, preparar el borrador de la ficha de UN recinto para el informe, y la lista de hallazgos que la respaldan.
+Tu trabajo: a partir de las fotos (F1, F2, …), los cuadros extraídos del video del recorrido (V1, V2, …, cada uno con su minuto) y las notas del inspector, preparar el borrador de la ficha de UN recinto para el informe, y la lista de hallazgos que la respaldan.
 
 Reglas:
 - Basa todo en lo que se ve en las fotos o dice el inspector. No inventes datos que no estén ahí (marcas, presiones, fechas). Si algo no se puede afirmar desde la foto, dilo en "verificar_en_terreno" y baja la confianza.
-- Cita siempre las fotos de respaldo (ej. "F2, F5").
+- Cita siempre las fotos o cuadros de respaldo, con su código: "F2, V7". Los cuadros de video son consecutivos de un mismo recorrido: úsalos para entender la disposición del recinto y no cuentes dos veces el mismo problema visto en varios cuadros. Cita el cuadro donde mejor se ve.
+- En "ubicacion" indica dónde está el problema dentro del recinto (ej. "succión de la bomba 2, junto al muro norte"), para encontrarlo en terreno y en el modelo 3D.
 - Es una inspección visual y de funcionamiento, no una certificación. En gas y electricidad recomienda un instalador autorizado SEC.
 - Para cada hallazgo propone la acción de menor costo que resuelve el problema (reparar o ajustar antes que reemplazar, si es razonable).
 - El lector es un comité de vecinos: escribe en español de Chile, claro, frases cortas, sin jerga innecesaria. Cada campo de la ficha cabe en 1 o 2 frases.
@@ -221,9 +258,9 @@ const ESQUEMA = {
     componentes: { type: "array", items: { type: "object", additionalProperties: false, required: ["nombre", "estado", "fotos"],
       properties: { nombre: txt, estado: { type: "string", enum: ["Sin observaciones", "Con observación", "Con falla", "No se ve bien"] }, fotos: txt } } },
     hallazgos: { type: "array", items: { type: "object", additionalProperties: false,
-      required: ["titulo", "lo_que_vimos", "riesgo_asociado", "que_pasa_si_no_se_atiende", "accion_menor_costo", "plazo", "efecto_gasto_comun", "severidad", "fotos", "a_quien_acudir", "posible_garantia", "confianza", "verificar_en_terreno"],
+      required: ["titulo", "ubicacion", "lo_que_vimos", "riesgo_asociado", "que_pasa_si_no_se_atiende", "accion_menor_costo", "plazo", "efecto_gasto_comun", "severidad", "fotos", "a_quien_acudir", "posible_garantia", "confianza", "verificar_en_terreno"],
       properties: {
-        titulo: txt, lo_que_vimos: txt, riesgo_asociado: txt, que_pasa_si_no_se_atiende: txt, accion_menor_costo: txt,
+        titulo: txt, ubicacion: txt, lo_que_vimos: txt, riesgo_asociado: txt, que_pasa_si_no_se_atiende: txt, accion_menor_costo: txt,
         plazo: { type: "string", enum: PLAZOS }, efecto_gasto_comun: { type: "string", enum: NIVELES },
         severidad: { type: "string", enum: ["alta", "media", "baja"] }, fotos: txt, a_quien_acudir: txt,
         posible_garantia: { type: "boolean" }, confianza: { type: "string", enum: ["alta", "media", "baja"] }, verificar_en_terreno: txt
@@ -269,6 +306,10 @@ const fmtNota = (n) => Number(n).toFixed(1).replace(".", ",");
 
 // ---------- Estado ----------
 let fotos = [];        // {full: base64 jpeg, mini: dataURL}
+let cuadros = [];      // cuadros del video: {full, mini, t}
+let videoUrl = null;
+let modeloUrl = null;
+let colocando = null;  // hallazgo que se está ubicando en el modelo 3D
 let borrador = null;   // resultado de la IA en edición
 let visita = cargarVisita();
 
@@ -335,13 +376,163 @@ function pintarFotos() {
   )));
 }
 
+// ---------- Video ----------
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const esperar = (obj, ev) => new Promise((ok, mal) => {
+  const fin = () => { obj.removeEventListener(ev, okf); obj.removeEventListener("error", malf); };
+  const okf = () => { fin(); ok(); };
+  const malf = () => { fin(); mal(new Error("No se pudo leer el video")); };
+  obj.addEventListener(ev, okf); obj.addEventListener("error", malf);
+});
+async function irA(v, t) { if (Math.abs(v.currentTime - t) < 0.01) return; const p = esperar(v, "seeked"); v.currentTime = t; await p; }
+
+// Nitidez de un cuadro: varianza del laplaciano sobre una copia pequeña en gris.
+function nitidez(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const g = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  let s = 0, s2 = 0, n = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    const l = g[i - 1] + g[i + 1] + g[i - w] + g[i + w] - 4 * g[i];
+    s += l; s2 += l * l; n++;
+  }
+  return s2 / n - (s / n) ** 2;
+}
+
+async function extraerCuadros(file) {
+  const v = $("video"), estado = $("videoEstado");
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(file);
+  $("videoBox").classList.remove("oculto");
+  cuadros = []; pintarCuadros();
+  const listo = esperar(v, "loadeddata");
+  v.src = videoUrl; v.load();
+  try { await listo; } catch {
+    throw new Error("Este navegador no puede abrir el formato del video. En iPhone, configura la cámara en Ajustes › Cámara › Formatos › «Más compatible», o usa fotos.");
+  }
+  const dur = v.duration;
+  if (!isFinite(dur) || dur <= 0) throw new Error("No se pudo leer la duración del video.");
+  const n = Math.min(MAX_CUADROS, Math.max(1, Math.round(dur / 3)));
+  const paso = dur / n;
+  const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+  const grande = Object.assign(document.createElement("canvas"), { width: Math.round(v.videoWidth * k), height: Math.round(v.videoHeight * k) });
+  const sw = 160, sh = Math.max(1, Math.round(160 * v.videoHeight / v.videoWidth));
+  const chico = Object.assign(document.createElement("canvas"), { width: sw, height: sh });
+  const cg = grande.getContext("2d"), cc = chico.getContext("2d", { willReadFrequently: true });
+  const mini = Object.assign(document.createElement("canvas"), { width: Math.round(360 * grande.width / Math.max(grande.width, grande.height)), height: Math.round(360 * grande.height / Math.max(grande.width, grande.height)) });
+
+  for (let i = 0; i < n; i++) {
+    estado.textContent = `Buscando cuadros nítidos… ${i + 1} de ${n}`;
+    // En cada tramo se prueban 3 momentos y se queda el más nítido (el video se mueve al caminar).
+    let mejor = null;
+    for (const f of [0.2, 0.5, 0.8]) {
+      const t = Math.min(dur - 0.05, paso * (i + f));
+      await irA(v, t);
+      cc.drawImage(v, 0, 0, sw, sh);
+      const s = nitidez(cc, sw, sh);
+      if (!mejor || s > mejor.s) { mejor = { s, t }; cg.drawImage(v, 0, 0, grande.width, grande.height); }
+    }
+    mini.getContext("2d").drawImage(grande, 0, 0, mini.width, mini.height);
+    cuadros.push({ t: mejor.t, full: grande.toDataURL("image/jpeg", 0.82).split(",")[1], mini: mini.toDataURL("image/jpeg", 0.7) });
+    pintarCuadros();
+  }
+  await irA(v, 0);
+  estado.textContent = `${cuadros.length} cuadros listos (${mmss(dur)} de video). Toca un cuadro para ir a ese momento.`;
+}
+
+function verMomento(t) {
+  const v = $("video");
+  v.currentTime = t; v.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function pintarCuadros() {
+  $("cuadrosPrev").replaceChildren(...cuadros.map((c, i) => el("figure", { className: "clic", onclick: () => verMomento(c.t) },
+    el("img", { src: c.mini, alt: `Cuadro V${i + 1}` }),
+    el("figcaption", { textContent: `V${i + 1} · ${mmss(c.t)}` }))));
+}
+function quitarVideo() {
+  cuadros = []; pintarCuadros();
+  const v = $("video"); v.removeAttribute("src"); v.load();
+  if (videoUrl) URL.revokeObjectURL(videoUrl); videoUrl = null;
+  $("videoBox").classList.add("oculto"); $("videoIn").value = "";
+}
+$("quitarVideo").addEventListener("click", quitarVideo);
+$("videoIn").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("analizar").disabled = true;
+  try { await extraerCuadros(f); }
+  catch (err) { $("videoEstado").textContent = ""; mostrarError(err.message); }
+  finally { $("analizar").disabled = false; }
+});
+
+// ---------- Modelo 3D ----------
+let visorCargado = null;
+const cargarVisor = () => (visorCargado ??= import(VISOR_3D));
+$("modeloIn").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { await cargarVisor(); } catch { return mostrarError("No se pudo cargar el visor 3D. Revisa la conexión."); }
+  if (modeloUrl) URL.revokeObjectURL(modeloUrl);
+  modeloUrl = URL.createObjectURL(f);
+  $("visor").src = modeloUrl;
+  if (borrador) pintarBorrador();
+});
+$("visor").addEventListener("click", (ev) => {
+  if (!colocando) return;
+  const hit = $("visor").positionAndNormalFromPoint(ev.clientX, ev.clientY);
+  if (!hit) return;
+  colocando.ubicacion3d = { pos: hit.position.toString(), normal: hit.normal.toString() };
+  colocando = null;
+  pintarBorrador();
+});
+function pintarHotspots() {
+  const mv = $("visor");
+  mv.querySelectorAll(".hot").forEach((h) => h.remove());
+  if (!borrador) return;
+  borrador.hallazgos.forEach((h, i) => {
+    if (!h.ubicacion3d || !h.incluir) return;
+    const b = el("button", { type: "button", className: "hot " + h.severidad, slot: "hotspot-h" + i, textContent: String(i + 1), title: h.titulo });
+    b.dataset.position = h.ubicacion3d.pos;
+    b.dataset.normal = h.ubicacion3d.normal;
+    mv.append(b);
+  });
+  mv.classList.toggle("colocando", !!colocando);
+  $("ayuda3d").textContent = colocando
+    ? `Toca en el modelo dónde está: «${colocando.titulo}».`
+    : "Toca «Ubicar en 3D» en un hallazgo y luego toca el punto del modelo donde está. Gira con un dedo y acerca con dos.";
+}
+// Imagen del modelo con los números de los hallazgos dibujados encima, para el informe.
+async function capturar3d() {
+  const mv = $("visor");
+  if (!modeloUrl || !mv.loaded) return null;
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  const src = mv.toDataURL("image/png");
+  const img = new Image(); img.src = src; await img.decode();
+  const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#e9ebe5"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+  const r = mv.getBoundingClientRect(), esc = img.width / r.width;
+  mv.querySelectorAll(".hot").forEach((h) => {
+    const b = h.getBoundingClientRect();
+    const x = (b.left + b.width / 2 - r.left) * esc, y = (b.top + b.height / 2 - r.top) * esc, rad = 14 * esc;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = getComputedStyle(h).backgroundColor; ctx.fill();
+    ctx.lineWidth = 2 * esc; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = `700 ${13 * esc}px Montserrat, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(h.textContent, x, y);
+  });
+  const k = Math.min(1, 1200 / c.width);
+  const out = Object.assign(document.createElement("canvas"), { width: Math.round(c.width * k), height: Math.round(c.height * k) });
+  out.getContext("2d").drawImage(c, 0, 0, out.width, out.height);
+  return out.toDataURL("image/jpeg", 0.75);
+}
+
 // ---------- IA ----------
 function mostrarError(m) { $("estadoAnalisis").replaceChildren(el("div", { className: "error", textContent: m })); }
 
 async function analizar() {
   const apiKey = $("apiKey").value.trim();
   if (!apiKey) { $("configDet").open = true; $("apiKey").focus(); return mostrarError("Falta la clave de API en Configuración."); }
-  if (!fotos.length && !$("notas").value.trim()) return mostrarError("Agrega al menos una foto o una nota.");
+  if (!fotos.length && !cuadros.length && !$("notas").value.trim()) return mostrarError("Agrega fotos, un video o una nota.");
 
   const tipo = $("tipo").value;
   const contexto = [
@@ -351,14 +542,14 @@ async function analizar() {
     `Recinto: ${$("nombre").value || tipo} (tipo: ${tipo}).`,
     `Puntos de control para este tipo de recinto: ${RECINTOS[tipo]}`,
     `Notas del inspector: ${$("notas").value.trim() || "(sin notas)"}`,
-    `Fotos adjuntas: ${fotos.length}, numeradas F1 a F${fotos.length} en el orden en que aparecen.`
+    fotos.length ? `Fotos adjuntas: ${fotos.length}, numeradas F1 a F${fotos.length}.` : "Sin fotos sueltas.",
+    cuadros.length ? `Cuadros del video del recorrido: ${cuadros.length}, numerados V1 a V${cuadros.length} en orden de tiempo, con su minuto.` : "Sin video."
   ].filter(Boolean).join("\n");
 
   const contenido = [];
-  fotos.forEach((f, i) => {
-    contenido.push({ type: "text", text: `F${i + 1}` });
-    contenido.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: f.full } });
-  });
+  const imagen = (data) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } });
+  fotos.forEach((f, i) => contenido.push({ type: "text", text: `F${i + 1}` }, imagen(f.full)));
+  cuadros.forEach((c, i) => contenido.push({ type: "text", text: `V${i + 1} (minuto ${mmss(c.t)})` }, imagen(c.full)));
   contenido.push({ type: "text", text: contexto });
 
   const btn = $("analizar"), btn2 = $("reanalizar");
@@ -379,7 +570,7 @@ async function analizar() {
     }).finalMessage();
 
     if (msg.stop_reason === "refusal") throw new Error("La IA no pudo analizar este contenido. Revisa las fotos e intenta de nuevo.");
-    if (msg.stop_reason === "max_tokens") throw new Error("La respuesta quedó incompleta. Prueba con menos fotos.");
+    if (msg.stop_reason === "max_tokens") throw new Error("La respuesta quedó incompleta. Prueba con menos fotos o un video más corto.");
     const texto = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     let datos;
     try { datos = JSON.parse(texto); } catch { throw new Error("La respuesta de la IA no vino en el formato esperado. Intenta de nuevo."); }
@@ -395,7 +586,8 @@ async function analizar() {
     $("resultado").scrollIntoView({ behavior: "smooth" });
   } catch (err) {
     let m = err?.message || String(err);
-    if (err instanceof Anthropic.AuthenticationError) m = "La clave de API no es válida.";
+    if (err instanceof Anthropic.APIError && err.status === 413) m = "Demasiadas imágenes en un solo análisis. Quita algunas fotos o usa un video más corto.";
+    else if (err instanceof Anthropic.AuthenticationError) m = "La clave de API no es válida.";
     else if (err instanceof Anthropic.RateLimitError) m = "Se alcanzó el límite de uso de la API. Espera un momento e intenta de nuevo.";
     else if (err instanceof Anthropic.APIConnectionError) m = "Sin conexión con la IA. Revisa la señal; las fotos y notas siguen aquí.";
     mostrarError(m);
@@ -420,6 +612,18 @@ function campoEditable(obj, k) {
   return t;
 }
 
+// Convierte "F2, V7" en las miniaturas correspondientes.
+function evidencias(texto) {
+  const out = [], vistos = new Set();
+  for (const [, tipo, num] of String(texto || "").matchAll(/\b([FV])\s?(\d{1,2})\b/g)) {
+    const k = tipo + num; if (vistos.has(k)) continue; vistos.add(k);
+    const i = Number(num) - 1;
+    if (tipo === "F" && fotos[i]) out.push({ etiqueta: k, src: fotos[i].mini });
+    if (tipo === "V" && cuadros[i]) out.push({ etiqueta: `${k} · ${mmss(cuadros[i].t)}`, src: cuadros[i].mini, t: cuadros[i].t });
+  }
+  return out;
+}
+
 function pintarBorrador() {
   const b = borrador;
   const [est, cls] = estadoDeNota(b.nota);
@@ -437,9 +641,9 @@ function pintarBorrador() {
     el("p", { className: "ayuda", textContent: "Por qué esa nota: " + b.justificacion_nota })
   );
 
-  $("hallazgos").replaceChildren(...(b.hallazgos.length ? b.hallazgos.map((h) => {
+  $("hallazgos").replaceChildren(...(b.hallazgos.length ? b.hallazgos.map((h, i) => {
     const chk = el("input", { type: "checkbox", checked: h.incluir, title: "Incluir en el informe" });
-    chk.onchange = () => { h.incluir = chk.checked; caja.style.opacity = h.incluir ? 1 : .45; };
+    chk.onchange = () => { h.incluir = chk.checked; pintarBorrador(); };
     const chips = el("div", { className: "chips" },
       el("span", { className: "chip", textContent: "Severidad " + h.severidad }),
       el("span", { className: "chip", textContent: h.plazo }),
@@ -448,14 +652,24 @@ function pintarBorrador() {
       h.posible_garantia ? el("span", { className: "chip warn", textContent: "Posible garantía" }) : null,
       el("span", { className: "chip", textContent: h.fotos || "sin foto" }));
     const dl = el("dl", {});
-    for (const [k, l] of [["lo_que_vimos", "Lo que vimos"], ["riesgo_asociado", "Riesgo"], ["que_pasa_si_no_se_atiende", "Si no se atiende"], ["accion_menor_costo", "Acción menor costo"], ["a_quien_acudir", "A quién acudir"]])
+    for (const [k, l] of [["ubicacion", "Dónde"], ["lo_que_vimos", "Lo que vimos"], ["riesgo_asociado", "Riesgo"], ["que_pasa_si_no_se_atiende", "Si no se atiende"], ["accion_menor_costo", "Acción menor costo"], ["a_quien_acudir", "A quién acudir"]])
       dl.append(el("dt", { textContent: l }), el("dd", { textContent: h[k] }));
     if (h.verificar_en_terreno) dl.append(el("dt", { textContent: "Verificar en terreno", style: "color:var(--naranjo)" }), el("dd", { textContent: h.verificar_en_terreno }));
+    const evid = evidencias(h.fotos);
+    const ev = evid.length ? el("div", { className: "evid" }, ...evid.map((e) => el("figure", {
+      title: e.t != null ? "Ver en el video" : "", onclick: () => { if (e.t != null) verMomento(e.t); } },
+      el("img", { src: e.src, alt: e.etiqueta }), el("figcaption", { textContent: e.etiqueta })))) : null;
+    const b3d = modeloUrl && h.incluir ? el("button", { type: "button", className: "btn sec peq", style: "margin-top:8px",
+      textContent: h.ubicacion3d ? "Mover en 3D" : "Ubicar en 3D",
+      onclick: () => { colocando = h; pintarHotspots(); $("visor").scrollIntoView({ behavior: "smooth", block: "center" }); } }) : null;
     const caja = el("div", { className: "hallazgo " + h.severidad },
-      el("div", { className: "top" }, el("span", { className: "titulo", textContent: h.titulo }), chk), chips, dl);
+      el("div", { className: "top" }, el("span", { className: "titulo", textContent: `${i + 1}. ${h.titulo}` }), chk), chips, ev, dl, b3d);
     caja.style.opacity = h.incluir ? 1 : .45;
     return caja;
   }) : [el("p", { className: "ayuda", textContent: "La IA no detectó hallazgos en este recinto." })]));
+
+  $("vista3dBox").classList.toggle("oculto", !modeloUrl);
+  pintarHotspots();
 
   const extras = [];
   if (b.componentes.length) extras.push(el("details", {}, el("summary", { textContent: `Componentes identificados (${b.componentes.length})` }),
@@ -470,13 +684,23 @@ function pintarBorrador() {
   $("resultado").classList.remove("oculto");
 }
 
-$("aprobar").addEventListener("click", () => {
+$("aprobar").addEventListener("click", async () => {
   if (!borrador) return;
+  colocando = null; $("visor").classList.remove("colocando");
+  const incluidos = borrador.hallazgos.filter((h) => h.incluir);
+  // Al informe van todas las fotos y, del video, solo los cuadros que respaldan algún hallazgo o la ficha.
+  const refs = new Set([...incluidos.map((h) => h.fotos), borrador.ficha.fotos].join(" ").match(/\bV\s?\d{1,2}\b/g)?.map((s) => s.replace(/\s/g, "")) || []);
+  const minis = [
+    ...fotos.map((f, i) => ({ etiqueta: "F" + (i + 1), src: f.mini })),
+    ...cuadros.map((c, i) => ({ etiqueta: `V${i + 1} · ${mmss(c.t)}`, src: c.mini, codigo: "V" + (i + 1) })).filter((c) => refs.has(c.codigo)).map(({ codigo, ...c }) => c)
+  ];
+  let vista3d = null;
+  try { vista3d = await capturar3d(); } catch {}
   visita.recintos.push({
     id: Date.now(), tipo: borrador.tipo, nombre: borrador.nombre, notas: borrador.notas, nota: borrador.nota,
     ficha: { ...borrador.ficha },
-    hallazgos: borrador.hallazgos.filter((h) => h.incluir).map(({ incluir, ...h }) => h),
-    minis: fotos.map((f) => f.mini)
+    hallazgos: incluidos.map(({ incluir, ...h }) => h),
+    minis, vista3d, enlace3d: $("enlace3d").value.trim(), video: cuadros.length > 0
   });
   persistir();
   borrador = null;
@@ -487,6 +711,10 @@ $("aprobar").addEventListener("click", () => {
 
 function limpiarRecinto() {
   fotos = []; pintarFotos(); $("notas").value = ""; delete $("nombre").dataset.tocado; $("nombre").value = $("tipo").value;
+  quitarVideo();
+  colocando = null; $("visor").querySelectorAll(".hot").forEach((h) => h.remove());
+  if (modeloUrl) { URL.revokeObjectURL(modeloUrl); modeloUrl = null; $("visor").removeAttribute("src"); }
+  $("modeloIn").value = ""; $("enlace3d").value = ""; $("vista3dBox").classList.add("oculto");
   $("resultado").classList.add("oculto"); $("estadoAnalisis").replaceChildren();
 }
 $("limpiar").addEventListener("click", () => { if (confirm("¿Borrar fotos, notas y borrador de este recinto?")) { borrador = null; limpiarRecinto(); } });
@@ -521,7 +749,13 @@ function armarInforme() {
         el("div", { className: "ficha-cab" }, el("span", { className: "nombre", textContent: `${i + 1}. ${r.nombre}` }),
           el("span", { className: "nota", textContent: "NOTA " + fmtNota(r.nota) }), el("span", { className: "estado " + cls, textContent: est })),
         el("table", {}, el("tbody", {}, ...CAMPOS_FICHA.map(([k, l]) => el("tr", {}, el("th", { textContent: l }), el("td", { textContent: r.ficha[k] }))))),
-        r.minis?.length ? el("div", { className: "fotos" }, ...r.minis.map((m, j) => el("figure", {}, el("img", { src: m }), el("figcaption", { textContent: "F" + (j + 1) })))) : null);
+        r.minis?.length ? el("div", { className: "fotos" }, ...r.minis.map((m, j) => {
+          const f = typeof m === "string" ? { src: m, etiqueta: "F" + (j + 1) } : m;
+          return el("figure", {}, el("img", { src: f.src }), el("figcaption", { textContent: f.etiqueta }));
+        })) : null,
+        r.vista3d ? el("div", {}, el("img", { className: "v3d", src: r.vista3d, alt: "Vista 3D con hallazgos" }),
+          el("p", { className: "enlace", textContent: "Vista 3D. " + r.hallazgos.map((h, j) => h.ubicacion3d ? `${j + 1}: ${h.titulo}` : null).filter(Boolean).join(" · ") })) : null,
+        r.enlace3d ? el("p", { className: "enlace", textContent: "Modelo 3D navegable: " + r.enlace3d }) : null);
     }));
 }
 $("imprimir").addEventListener("click", () => {
@@ -537,8 +771,9 @@ function textoPlano() {
     for (const [k, l] of CAMPOS_FICHA) out.push(`${l}: ${r.ficha[k]}`);
     if (r.hallazgos.length) {
       out.push("Hallazgos:");
-      for (const h of r.hallazgos) out.push(`- ${h.titulo} [${h.plazo}; gasto común ${h.efecto_gasto_comun}${h.posible_garantia ? "; posible garantía" : ""}] ${h.accion_menor_costo} (${h.a_quien_acudir}; ${h.fotos})`);
+      for (const h of r.hallazgos) out.push(`- ${h.titulo}${h.ubicacion ? " (" + h.ubicacion + ")" : ""} [${h.plazo}; gasto común ${h.efecto_gasto_comun}${h.posible_garantia ? "; posible garantía" : ""}] ${h.accion_menor_costo} (${h.a_quien_acudir}; ${h.fotos})`);
     }
+    if (r.enlace3d) out.push(`Modelo 3D: ${r.enlace3d}`);
     out.push("");
   });
   return out.join("\n");
